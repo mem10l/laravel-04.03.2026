@@ -8,12 +8,11 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Gate;
 
-class PostController extends Controller implements HasMiddleware
+class PostController extends Controller
 {
-    public static function middleware() {
-        return [
-            new Middleware('auth:sanctum', except: ['index', 'show'])
-        ];
+public function __construct()
+    {
+        $this->middleware('auth:sanctum')->except(['index', 'show']);
     }
 
     /**
@@ -21,24 +20,25 @@ class PostController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        return Post()->all();
+        return Post::all();
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        $fields = $request->validate([
-            'title' => 'required|max:255',
-            'body' => 'required',
-            'password' => 'required'
-        ]);
+public function store(Request $request)
+{
+    $fields = $request->validate([
+        'title' => 'required|max:255',
+        'body' => 'required',
+    ]);
 
-        $post = Post::create($fields);
+    $fields['user_id'] = auth()->id();
 
-        return $post;
-    }
+    $post = Post::create($fields);
+
+    return response()->json($post);
+}
 
     /**
      * Display the specified resource.
@@ -51,11 +51,17 @@ class PostController extends Controller implements HasMiddleware
     /**
      * Update the specified resource in storage.
      */
+
     public function update(Request $request, Post $post)
     {
+        if ($post->user_id !== auth()->id()) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $fields = $request->validate([
             'title' => 'required|max:255',
-            'body' => 'required'
+            'body' => 'required',
+            'user_id' => auth()->id()
         ]);
 
         $post->update($fields);
