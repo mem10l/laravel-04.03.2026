@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Comment extends Model
 {
-    protected $fillable = ['contents', 'post_id', 'user_id'];
+    protected $fillable = ['contents', 'post_id', 'user_id', 'flagged_at'];
+
+    protected $dates = ['flagged_at'];
 
     public function post()
     {

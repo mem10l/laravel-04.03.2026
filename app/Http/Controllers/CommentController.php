@@ -11,7 +11,7 @@ class CommentController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        $this->middleware('auth:sanctum'); 
     }
     
     public function index(Post $post)
@@ -19,7 +19,6 @@ class CommentController extends Controller
         $userId = auth()->id();
         $commentsQuery = $post->comments()->with('user');
 
-        // Hide flagged comments for users who are not the post owner
         if ($post->user_id !== $userId) {
             $commentsQuery->whereNull('flagged_at');
         }
@@ -87,18 +86,13 @@ class CommentController extends Controller
         return response()->json(['message' => 'Comment deleted'], 200);
     }
 
-    /**
-     * Flag a comment (only post owner)
-     */
     public function flag(Post $post, Comment $comment)
     {
         if ($post->user_id !== auth()->id()) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $comment->update([
-            'flagged_at' => Carbon::now()
-        ]);
+        $comment->update(['flagged_at' => now()]);
 
         return response()->json(['message' => 'Comment flagged successfully'], 200);
     }
