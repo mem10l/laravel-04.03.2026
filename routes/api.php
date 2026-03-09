@@ -19,3 +19,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::apiResource('posts.comments', CommentController::class)->middleware('auth:sanctum');
 Route::apiResource('comment-statuses', PostStatusController::class)->only(['index', 'show']);
+Route::patch('/posts/{post}/status', [PostController::class, 'changeStatus'])
+    ->middleware('auth:sanctum');
+Route::patch('/posts/{post}/comments/{comment}/flag', [CommentController::class, 'flag'])
+    ->middleware('auth:sanctum');

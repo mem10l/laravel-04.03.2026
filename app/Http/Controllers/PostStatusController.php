@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use App\Models\PostStatus;
 use Illuminate\Http\Request;
+
 
 class PostStatusController extends Controller
 {
@@ -40,4 +42,5 @@ class PostStatusController extends Controller
             'posts' => $posts,
         ]);
     }
+
 }

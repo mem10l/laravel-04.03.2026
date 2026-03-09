@@ -60,8 +60,7 @@ public function store(Request $request)
 
         $fields = $request->validate([
             'title' => 'required|max:255',
-            'body' => 'required',
-            'user_id' => auth()->id()
+            'body' => 'required'
         ]);
 
         $post->update($fields);
@@ -78,4 +77,22 @@ public function store(Request $request)
         $post->delete();
         return ['message' => "The post ($post->id) has been deleted"];
     }
+
+public function changeStatus(Request $request, Post $post)
+{
+    abort_if($post->user_id !== auth()->id(), 403, 'Only the author can change the post status');
+
+    $validated = $request->validate([
+        'status_id' => 'required|exists:post_statuses,id'
+    ]);
+
+    $post->update([
+        'post_status_id' => $validated['status_id']
+    ]);
+
+    return response()->json([
+        'message' => 'Post status updated',
+        'post' => $post
+    ]);
+}
 }
